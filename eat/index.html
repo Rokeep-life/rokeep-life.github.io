@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>都可以是可以什麼</title>
+<meta name="description" content="今天不想吃的，自己劃掉。剩下的用抽的。">
+<meta property="og:title" content="「都可以」是可以什麼？">
+<meta property="og:description" content="今天不想吃的，自己劃掉。剩下的用抽的。">
+<meta property="og:image" content="https://rokeep-life.github.io/avatar.png">
+<link rel="icon" href="../ro.svg">
+<link rel="apple-touch-icon" href="../avatar.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1b1a);--ink:light-dark(#1d1b1a,#f6f1ec);--sub:light-dark(#625c57,#b9b0a8);--red:light-dark(#d93a17,#ff7a5a);--yel:#ffe14d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;max-width:480px;min-height:100vh;padding:26px 20px 20px;background:var(--bg);color:var(--ink);font:19px/1.5 Iansui,"PingFang TC","Microsoft JhengHei",cursive;display:flex;flex-direction:column}
+main{flex:1}h1{font-size:40px;line-height:1.15;margin:0 0 6px;font-weight:400;text-wrap:balance}p{margin:0 0 16px}
+button,input{font:inherit;color:inherit;min-height:48px;background:none;border:2.5px solid var(--ink);border-radius:14px 9px 16px 8px}button{cursor:pointer;padding:6px 16px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px;margin:6px 0 16px}
+.menu button{border:0;font-size:24px;padding:6px 2px;position:relative;overflow-wrap:anywhere}
+.menu [aria-pressed=true]{color:var(--sub)}.menu svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.menu path{stroke:var(--red);stroke-width:5;fill:none;stroke-linecap:round}
+form{display:flex;gap:8px;margin-bottom:18px}input{flex:1;padding:0 14px;width:100%}
+.go{width:100%;background:var(--yel);color:#1d1b1a;border-color:#1d1b1a;font-size:24px;min-height:60px;margin-bottom:12px}.go:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans{background:var(--yel);color:#1d1b1a;margin:14px 0 20px;padding:34px 14px;text-align:center;font-size:min(68px,17vw);line-height:1.1;transform:rotate(-2deg);border-radius:6px 20px 8px 16px;overflow-wrap:anywhere}
+.sub{color:var(--sub);font-size:17px}s{text-decoration-color:var(--red);text-decoration-thickness:3px}
+.ro{display:flex;gap:12px;align-items:center;margin-top:34px;font-size:16px;color:var(--sub)}.ro p{margin:0}.ro svg{flex:none}.ro small{font-size:14px}a{color:inherit}
+</style></head><body data-app="eat"><main id="m"></main>
+<script src="../ro.js"></script>
+<script>{
+const FOOD=['火鍋','便當','麵','水餃','壽司','咖哩','牛排','滷味','鹹酥雞','速食','韓式','泰式','炒飯','素食','自己煮'];
+const PUBLIC='https://rokeep-life.github.io/eat/'; // 上線後的網址，有填才能傳連結
+const $=q=>document.querySelector(q),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=t=>{try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return Array.isArray(o.x)&&Array.isArray(o.c)?{c:o.c.filter(s=>typeof s=='string').map(s=>s.slice(0,8)).slice(0,6),x:o.x.filter(Number.isInteger)}:null}catch{return null}};
+const fresh=()=>({step:'a',add:[],a:[],b:[],pick:'',n:0,note:''});
+let S=fresh();
+const all=()=>[...FOOD,...S.add];
+const left=()=>all().filter((_,i)=>!S.a.includes(i)&&!S.b.includes(i));
+const roll=()=>{const l=left(),o=l.filter(x=>x!==S.pick),p=o.length?o:l;S.pick=p[Math.floor(Math.random()*p.length)]||''};
+const line=i=>`<svg viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="${['M10 28C34 18 62 34 91 20','M9 20C36 32 60 15 92 27','M12 30C30 22 70 25 90 17'][i%3]}"/></svg>`;
+const menu=k=>{const mine=S[k];return `<div class="menu">${all().map((f,i)=>`<button data-x="${i}" id="x${i}" aria-pressed="${mine.includes(i)}">${esc(f)}${mine.includes(i)?line(i):''}</button>`).join('')}</div>`};
+const names=k=>S[k].length?S[k].map(i=>`<s>${esc(all()[i])}</s>`).join('、'):'什麼都沒劃';
+const V={
+a:()=>`<h1>「都可以」是可以什麼？</h1><p>今天不想吃的，劃掉。</p>${menu('a')}<form id="f"><input id="t" maxlength="8" aria-label="加一個吃的" placeholder="還有別的？寫這裡"><button>加</button></form><button class="go" data-go="pass" ${S.a.length==all().length?'disabled':''}>${S.a.length==all().length?'全劃掉是要吃空氣嗎':'我劃好了'}</button>`,
+pass:()=>`<h1>換另一個人劃</h1><p>你劃了 ${S.a.length} 個，先不給他看。</p><button class="go" data-go="b">手機拿給他</button><button class="go" style="background:none;color:inherit;border-color:currentColor" data-share>傳連結給他</button><p class="sub" role="status">${S.note}</p><button data-go="a">我想改一下</button>`,
+b:()=>`<h1>換你了</h1><p>對方劃掉 ${S.a.length} 個，等一下才公開。<br>你今天不想吃什麼？</p>${menu('b')}<button class="go" data-go="end">好了，看結果</button>`,
+end:()=>{const l=left();return l.length?`<h1>${S.n>=3?'再換下去會餓死':'吃這個啦'}</h1><div class="ans" role="status">${esc(S.pick)}</div><div class="two"><button data-roll>不要，換一個</button><button data-copy>複製給他看</button></div><p class="sub" role="status">${S.note}</p><p>你們都可以的有 ${l.length} 個：${l.map(esc).join('、')}</p><p class="sub">先劃的人：${names('a')}<br>後劃的人：${names('b')}</p><button data-go="new">重來</button>`:`<h1>沒有一個你們都可以</h1><div class="ans" style="font-size:36px">各吃各的吧</div><p class="sub">先劃的人：${names('a')}<br>後劃的人：${names('b')}</p><button data-go="b">後劃的人讓一點</button> <button data-go="new">重來</button>`}};
+const draw=()=>{$('#m').innerHTML=V[S.step]()};
+const copy=(t,ok)=>navigator.clipboard.writeText(t).then(()=>ok,()=>'複製不了，截圖給他吧').then(m=>{S.note=m;draw()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.x){const i=+d.x,k=S.step;S[k]=S[k].includes(i)?S[k].filter(x=>x!==i):[...S[k],i];draw();$('#x'+i).focus({preventScroll:true});return}
+if(d.go){S.note='';if(d.go=='new'){S=fresh();history.replaceState(null,'',location.pathname)}else S.step=d.go;if(d.go=='end'){S.n=0;roll();window.Ro?.done()}draw();scrollTo(0,0)}
+else if('roll'in d){S.n++;S.note='';roll();draw()}
+else if('copy'in d)copy(`今天吃${S.pick}，我們都沒劃掉，不准反悔`,'複製好了');
+else if('share'in d){if(!PUBLIC){S.note='這是試用版，放上網路後才能傳';draw()}else{const u=PUBLIC+'#'+enc({x:S.a,c:S.add});if(navigator.share)navigator.share({text:'今天不想吃什麼，劃掉',url:u}).catch(()=>{});else copy(u,'連結複製好了，貼給他')}}});
+document.addEventListener('submit',e=>{e.preventDefault();const t=$('#t').value.trim();if(t&&!all().includes(t)&&S.add.length<6)S.add.push(t);draw();$('#t').focus()});
+const from=location.hash.length>1?dec(location.hash.slice(1)):null;
+const h=window.claude?.hot;h?.snapshot?.(()=>S);
+const start=d=>{if(d?.step)S=d;else if(from){S.add=from.c;S.a=from.x.filter(i=>i>=0&&i<all().length);S.step='b'}draw()};
+h?.ready?h.ready(start):start(h?.data);
+}</script></body></html>
