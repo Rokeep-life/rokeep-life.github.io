@@ -1,7 +1,7 @@
 // 每個 app 共用：Ro logo、意見連結、使用統計。用法：<body data-app="eat"> 再載入這個檔案
 {
 const RO = {
-  stats: '',   // Apps Script 網址，上線時填。空的就完全不送資料
+  stats: 'https://script.google.com/macros/s/AKfycbyEa0YonGc1TfJbP2sQgilfHQJJQ-rcrm1KXcoze4At23iP3BnUNydZ5jj3sPbUJWSYjg/exec',
   threads: 'https://www.threads.com/@rokeep.life'
 };
 const app = document.body.dataset.app;
